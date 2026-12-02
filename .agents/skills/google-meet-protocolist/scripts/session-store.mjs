@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { accountPaths } from './session-coordination.mjs';
 
 const googleHosts = ['accounts.google.com', 'calendar.google.com', 'drive.google.com'];
 const macHelper = fileURLToPath(new URL('./.keychain-session', import.meta.url));
@@ -18,10 +19,7 @@ export function googleStorageState(state) {
 
 function sessionPath(account) {
   if (process.platform !== 'win32') throw new Error('Google session storage requires Windows or macOS.');
-  if (!process.env.LOCALAPPDATA) throw new Error('Windows session storage requires LOCALAPPDATA.');
-  const root = resolve(process.env.GOOGLE_MEET_PROTOCOLIST_HOME ?? join(process.env.LOCALAPPDATA, 'GoogleMeetProtocolist'));
-  const name = createHash('sha256').update(account).digest('hex') + '.dpapi';
-  return { root, file: join(root, name) };
+  return accountPaths(account);
 }
 
 function dpapi(operation, input) {

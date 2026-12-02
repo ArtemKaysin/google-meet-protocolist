@@ -103,6 +103,7 @@ export async function readDrive(request, { fileId, resourceKey, mode = 'captions
       try {
         const status = response.status();
         const location = response.headers().location;
+        if (status === 401) return { status, sessionRequired: true };
         if (status < 300 || status >= 400 || !location) {
           return { status, body: await response.text() };
         }
